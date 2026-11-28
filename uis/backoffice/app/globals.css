@@ -921,12 +921,28 @@ td small {
   border-radius: 0.4rem;
 }
 
-.knowledge-answer {
+.knowledge-thread {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 40rem;
+}
+
+.knowledge-answer,
+.knowledge-user {
   max-width: 40rem;
   padding: 0.9rem 1rem;
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 0.4rem;
+}
+
+.knowledge-user {
+  background: #f4f8f4;
+}
+
+.knowledge-note {
+  margin: 0.4rem 0 0;
+  font-size: 0.85rem;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -935,7 +951,8 @@ td small {
   }
 
   .knowledge-query textarea,
-  .knowledge-answer {
+  .knowledge-answer,
+  .knowledge-user {
     color: #e7eee9;
     background: #1b2622;
     border-color: #2c3b34;
