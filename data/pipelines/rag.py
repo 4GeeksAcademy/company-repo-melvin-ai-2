@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import contextvars
 import json
 import logging
 import os
@@ -14,6 +15,11 @@ from data.process.rag import COLLECTION, embed, model_settings
 from services.agent.guardrails import isolate
 
 logger = logging.getLogger("brasaland.knowledge")
+
+token_listener: contextvars.ContextVar = contextvars.ContextVar(
+    "brasaland_token_listener",
+    default=None,
+)
 
 NOT_ENOUGH = (
     "The Brasaland manuals do not contain enough information to answer that."
@@ -82,7 +88,11 @@ def generate_answer(question: str, context: list[dict], *, complete=None, memory
         f"Question from the location manager:\n{question}"
     )
     system = _SYSTEM + _MEMORY_FIELD if memory_field else _SYSTEM
-    reply = (complete or chat_complete)(system, user)
+    listener = token_listener.get()
+    if listener is not None:
+        reply = listener(system, user)
+    else:
+        reply = (complete or chat_complete)(system, user)
     text = reply.strip()
     if not text:
         return NOT_ENOUGH
