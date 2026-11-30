@@ -1,9 +1,10 @@
 # Progress
 
 ## Current Milestone
-Support chat on `Milestone_10pt.2-melvin-ai-2`: `/knowledge` streams the manager support agent and a location manager can interrupt a live reply.
+Web vulnerability audit on `Web_Vulnerability-melvin-ai-2`: the host refuses root SSH, the firewall allows only SSH and HTTPS, and every OWASP Top 10 category is judged for the backend, the frontend, and the agent.
 
 ## Completed
+- Web vulnerability audit (2026-11-29): `docs/security/owasp-top10.md` records the baseline and the 2021 categories. Redis, Qdrant, and Flower bind to loopback. `GET /telemetry/report` requires the backoffice JWT. The ops user is `brasaland`. The briefing is `docs/security/brasaland-BRIEFING.md`.
 - Support chat (2026-11-23): `WS /agent/chat` uses the backoffice JWT and `session_id` as the agent thread. Tokens arrive as `token_chunk`. `interrupt_requested` stops that turn, keeps the partial reply, and the next text is a new turn. A reconnect receives `session_snapshot` before new tokens. The note is `docs/agent/chat.md`. The briefing is `docs/agent/brasaland-BRIEFING-realtime.md`.
 - RFP notifications (2026-11-23): `GET /rfp/tickets/stream` emits `rfp_ticket_created` with `ticket_id`, `status` `analyzing`, and `created_at`. The page opens that stream with `fetch` and the backoffice JWT. A dropped connection backs off, refetches the ticket list once, and does not repeat a `ticket_id`. The note is `docs/rfp/notifications.md`.
 - RFP approval (2026-11-19): each department pauses on its own SQLite checkpoint, `rfp-{ticket_id}:{department}`. Resume accepts approve, reject, or request changes. Arbitration uses the briefing triggers and the named arbiter, and it stops after two rounds. A contract above USD 50,000 also waits for Mariana Restrepo. The page is `/rfp`. The note is `docs/rfp/approval.md`.
@@ -51,6 +52,7 @@ Support chat on `Milestone_10pt.2-melvin-ai-2`: `/knowledge` streams the manager
 - Sprint 3 AUTH-03: forgot/reset/change-password API + `@repo/auth` forms and thin routes; reset tokens hashed in TinyDB (expiry + one-time); Resend wired behind `RESEND_API_KEY`.
 
 ## Verification
+- Web vulnerability audit (2026-11-29): `services/api/.venv/bin/python -m pytest services/api/tests/test_owasp_hardening.py services/api/tests/test_telemetry_report.py -q` — **14 passed**. SSH config refuses root. The ops user is `brasaland` with separate app, log, and secret directories. The firewall allows 22 and 443 and denies Redis, Qdrant, Flower, MCP, and the raw app ports. `GET /telemetry/report` is 401 without a token. No browser click-through.
 - Support chat (2026-11-23): `services/api/.venv/bin/python -m pytest tests/pipelines/test_agent_chat.py -q` — **5 passed**. A missing token receives no chat event. A question yields `token_chunk` and then `generation_completed`. An interrupt stops that turn, keeps the partial reply, and the next text is a new turn. Reconnecting with the same `session_id` restores the messages, and a second socket hears the tokens without a second run. No browser click-through.
 - RFP notifications (2026-11-23): `services/api/.venv/bin/python -m pytest tests/pipelines/test_rfp_notifications.py -q` — **5 passed**. A missing token is rejected. An upload publishes `ticket_id`, `analyzing`, and `created_at`. The HTTP response is `text/event-stream` with event name `rfp_ticket_created` and that JSON. Two subscribers each receive the registration.
 - RFP approval (2026-11-19): `services/api/.venv/bin/python -m pytest tests/pipelines/test_rfp_approval.py tests/pipelines/test_rfp_draft.py tests/pipelines/test_rfp_intake.py -q` — **21 passed** after the CEO case. A department can be approved while another stays paused. Request changes stops at the second round. A price the kitchen cannot support is raised by Camila. A rejection does not write the final document. Andes Tech runs from intake through a signed document. No browser click-through.

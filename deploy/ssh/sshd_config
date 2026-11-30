@@ -1,0 +1,7 @@
+# Brasaland ops SSH. Install as /etc/ssh/sshd_config.d/brasaland.conf
+# Day-to-day work uses the brasaland user. Root cannot log in directly.
+
+PermitRootLogin no
+AllowUsers brasaland
+PubkeyAuthentication yes
+PasswordAuthentication no
