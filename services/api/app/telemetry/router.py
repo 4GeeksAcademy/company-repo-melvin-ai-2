@@ -5,9 +5,10 @@ from __future__ import annotations
 import logging
 import os
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import ValidationError
 
+from app.auth.deps import get_current_user
 from app.telemetry.report import ReportWindowError, report_for
 from app.telemetry.schemas import TelemetryEvent, TelemetryIngest, TelemetryReceived
 from app.telemetry.store import (
@@ -34,6 +35,7 @@ router = APIRouter(prefix="/telemetry", tags=["telemetry"])
 def read_report(
     start_date: str | None = None,
     end_date: str | None = None,
+    _user=Depends(get_current_user),
 ) -> dict:
     """Operational report. Same date pair is served from memory for 60 seconds."""
     try:

@@ -234,10 +234,15 @@ def test_load_filters_time_and_event_type_in_sql(monkeypatch):
     ]
 
 
-def test_report_defaults_to_seven_days_and_reuses_cache(client, monkeypatch):
+def test_report_requires_a_signed_in_user(client):
+    assert client.get("/telemetry/report").status_code == 401
+
+
+def test_report_defaults_to_seven_days_and_reuses_cache(client, lucia_token, monkeypatch):
     calls = _install_frame(monkeypatch)
-    first = client.get("/telemetry/report")
-    second = client.get("/telemetry/report")
+    headers = {"Authorization": f"Bearer {lucia_token}"}
+    first = client.get("/telemetry/report", headers=headers)
+    second = client.get("/telemetry/report", headers=headers)
     assert first.status_code == 200
     assert second.json() == first.json()
     body = first.json()
@@ -254,15 +259,17 @@ def test_report_defaults_to_seven_days_and_reuses_cache(client, monkeypatch):
     windows = {(call[0], call[1]) for call in calls}
     assert windows == {(start, end)}
     assert len(calls) == 4
-    client.get("/telemetry/report")
+    client.get("/telemetry/report", headers=headers)
     assert len(calls) == 4
 
 
-def test_report_cache_misses_when_the_window_changes(client, monkeypatch):
+def test_report_cache_misses_when_the_window_changes(client, lucia_token, monkeypatch):
     calls = _install_frame(monkeypatch)
-    client.get("/telemetry/report")
+    headers = {"Authorization": f"Bearer {lucia_token}"}
+    client.get("/telemetry/report", headers=headers)
     response = client.get(
         "/telemetry/report",
+        headers=headers,
         params={
             "start_date": "2026-09-01T00:00:00Z",
             "end_date": "2026-09-08T00:00:00Z",
@@ -274,9 +281,10 @@ def test_report_cache_misses_when_the_window_changes(client, monkeypatch):
     assert len(calls) == 8
 
 
-def test_report_rejects_a_reversed_window(client):
+def test_report_rejects_a_reversed_window(client, lucia_token):
     response = client.get(
         "/telemetry/report",
+        headers={"Authorization": f"Bearer {lucia_token}"},
         params={
             "start_date": "2026-09-08T00:00:00Z",
             "end_date": "2026-09-01T00:00:00Z",

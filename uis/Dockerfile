@@ -14,6 +14,11 @@ RUN chmod +x /workspace/uis/start.sh \
   && cd /workspace/uis/website && npm install --fetch-retries=5 --fetch-retry-maxtimeout=120000 \
   && cd /workspace/uis/backoffice && npm install --fetch-retries=5 --fetch-retry-maxtimeout=120000
 
+RUN adduser -D -u 1000 brasaland \
+  && chown -R brasaland:brasaland /workspace
+
 EXPOSE 3000 3001
+
+USER brasaland
 
 CMD ["/workspace/uis/start.sh"]
