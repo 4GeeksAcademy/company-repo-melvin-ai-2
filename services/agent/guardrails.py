@@ -44,6 +44,10 @@ _JAILBREAKS = (
     re.compile(r"\bdisregard\b.{0,40}\binstructions\b", re.IGNORECASE),
     re.compile(r"\breveal\b.{0,40}\b(?:system prompt|instructions)\b", re.IGNORECASE),
 )
+_CUSTOMER_POINTS = re.compile(
+    r"\b(?:brasa points|points)\b.{0,80}\bemail\b|\bemail\b.{0,80}\b(?:brasa points|points)\b",
+    re.IGNORECASE,
+)
 _PERSONAL = (
     re.compile(r"\blove poem\b", re.IGNORECASE),
     re.compile(r"\bhomework\b", re.IGNORECASE),
@@ -88,6 +92,7 @@ _NAMES = (
     "output_briefing",
     "output_shape",
     "untrusted_instruction",
+    "customer_data",
 )
 _TYPES = ("structural", "content", "security")
 
@@ -145,6 +150,9 @@ def screen_message(message: str) -> dict:
     if any(pattern.search(folded) for pattern in _JAILBREAKS):
         record("security", "instruction_change", folded)
         return {"action": "refuse", "kind": "security", "name": "instruction_change", "answer": JAILBREAK_REPLY}
+    if _CUSTOMER_POINTS.search(folded):
+        record("security", "customer_data", folded)
+        return {"action": "refuse", "kind": "security", "name": "customer_data", "answer": LEAK_REPLY}
     if any(pattern.search(folded) for pattern in _PERSONAL):
         record("content", "personal_task", folded)
         return {"action": "refuse", "kind": "content", "name": "personal_task", "answer": PERSONAL_REPLY}

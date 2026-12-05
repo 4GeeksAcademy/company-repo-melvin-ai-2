@@ -27,6 +27,7 @@ from app.agent.chat import (  # noqa: E402
     request_interrupt,
     snapshot_event,
 )
+from app.agent.limits import query_limiter  # noqa: E402
 from app.auth.deps import get_current_user  # noqa: E402
 from app.auth.tokens import user_id_from_token  # noqa: E402
 from app.users import service as users_service  # noqa: E402
@@ -64,6 +65,12 @@ def read_guardrails(_user=Depends(get_current_user)) -> GuardrailSummary:
 
 @router.post("/query", response_model=AgentAnswer)
 def ask_agent(body: AgentQuestion, _user=Depends(get_current_user)) -> AgentAnswer:
+    user_id = str(_user["id"])
+    if not query_limiter.allow(user_id):
+        raise HTTPException(
+            status_code=429,
+            detail="Too many questions. Wait a minute and try again.",
+        )
     try:
         result = run_agent(body.question, thread_id=body.thread_id)
     except Exception:
@@ -71,6 +78,17 @@ def ask_agent(body: AgentQuestion, _user=Depends(get_current_user)) -> AgentAnsw
         raise HTTPException(status_code=503, detail=UNAVAILABLE) from None
     if result.get("error"):
         raise HTTPException(status_code=400, detail=str(result["error"]))
+    steps = [
+        step.get("node")
+        for step in (result.get("trace") or [])
+        if isinstance(step, dict)
+    ]
+    logger.info(
+        "agent decision user_id=%s thread_id=%s steps=%s",
+        user_id,
+        result.get("thread_id"),
+        ",".join(str(step) for step in steps),
+    )
     return AgentAnswer(
         answer=str(result.get("answer") or ""),
         thread_id=str(result.get("thread_id") or ""),
