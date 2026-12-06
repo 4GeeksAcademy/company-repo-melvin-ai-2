@@ -1,9 +1,10 @@
 # Progress
 
 ## Current Milestone
-NIST security practices on `Secure_practices-melvin-ai-2`: the report covers all six functions, and the support agent refuses another customer's Brasa Points.
+Connected monorepo on `Connect_monorepo-melvin-ai-2`: the backoffice menu opens the incident app and the talent tracker.
 
 ## Completed
+- Connected monorepo (2026-12-05): the backoffice menu opens the incident app at `http://localhost:3102/incidents` and the talent tracker at `http://localhost:3000`. Each app stays on its own screen.
 - NIST security practices (2026-12-04): `docs/security/nist.md` names Law 1581 of 2012 and the Florida Information Protection Act. `POST /agent/query` allows 8 questions a minute and logs the decision. The briefing is `docs/security/brasaland-BRIEFING.md`.
 - Web vulnerability audit (2026-11-29): `docs/security/owasp-top10.md` records the baseline and the 2021 categories. Redis, Qdrant, and Flower bind to loopback. `GET /telemetry/report` requires the backoffice JWT. The ops user is `brasaland`. The briefing is `docs/security/brasaland-BRIEFING.md`.
 - Support chat (2026-11-23): `WS /agent/chat` uses the backoffice JWT and `session_id` as the agent thread. Tokens arrive as `token_chunk`. `interrupt_requested` stops that turn, keeps the partial reply, and the next text is a new turn. A reconnect receives `session_snapshot` before new tokens. The note is `docs/agent/chat.md`. The briefing is `docs/agent/brasaland-BRIEFING-realtime.md`.
@@ -53,6 +54,7 @@ NIST security practices on `Secure_practices-melvin-ai-2`: the report covers all
 - Sprint 3 AUTH-03: forgot/reset/change-password API + `@repo/auth` forms and thin routes; reset tokens hashed in TinyDB (expiry + one-time); Resend wired behind `RESEND_API_KEY`.
 
 ## Verification
+- Connected monorepo (2026-12-05): `npx tsc --noEmit` in `uis/backoffice` passed. The menu links point at `http://localhost:3102/incidents` and `http://localhost:3000`. The backoffice dev server exited before a click-through because `next.config.ts` failed to load (`__dirname` in the compiled config).
 - NIST security practices (2026-12-04): `services/api/.venv/bin/python -m pytest tests/pipelines/test_agent_guardrails.py services/api/tests/test_agent_limits.py -q` — **15 passed**. Another customer's Brasa Points request is refused before the model runs. A third question inside the cap returns 429. The four irreversible actions stay with a person. The decision log records the graph step. No browser click-through.
 - Web vulnerability audit (2026-11-29): `services/api/.venv/bin/python -m pytest services/api/tests/test_owasp_hardening.py services/api/tests/test_telemetry_report.py -q` — **14 passed**. SSH config refuses root. The ops user is `brasaland` with separate app, log, and secret directories. The firewall allows 22 and 443 and denies Redis, Qdrant, Flower, MCP, and the raw app ports. `GET /telemetry/report` is 401 without a token. No browser click-through.
 - Support chat (2026-11-23): `services/api/.venv/bin/python -m pytest tests/pipelines/test_agent_chat.py -q` — **5 passed**. A missing token receives no chat event. A question yields `token_chunk` and then `generation_completed`. An interrupt stops that turn, keeps the partial reply, and the next text is a new turn. Reconnecting with the same `session_id` restores the messages, and a second socket hears the tokens without a second run. No browser click-through.

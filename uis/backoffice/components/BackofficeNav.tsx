@@ -3,6 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+const INCIDENTS_URL =
+  process.env.NEXT_PUBLIC_INCIDENTS_URL || "http://localhost:3102/incidents";
+const TALENT_URL =
+  process.env.NEXT_PUBLIC_TALENT_URL || "http://localhost:3000";
+
 export function BackofficeNav() {
   const pathname = usePathname();
 
@@ -61,6 +66,12 @@ export function BackofficeNav() {
       >
         <span aria-hidden="true">?</span> Manuals
       </Link>
+      <a href={INCIDENTS_URL}>
+        <span aria-hidden="true">!</span> Incidents
+      </a>
+      <a href={TALENT_URL}>
+        <span aria-hidden="true">☺</span> Talent tracker
+      </a>
       <Link href="/#locations">
         <span aria-hidden="true">⌖</span> Locations
       </Link>
